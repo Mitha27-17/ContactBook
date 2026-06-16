@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📘 Contact Book</title>
+    
+    <!-- Elegant Font - Playfair Display + Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', system-ui, sans-serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .contact-card {
+            transition: all 0.3s ease;
+        }
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+        
+        .dark-bg {
+            background: linear-gradient(135deg, #0a0a0a 0%, #121212 100%);
+        }
+    </style>
+</head>
+<body class="dark-bg min-h-screen text-gray-200">
+    <div class="max-w-6xl mx-auto p-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-10">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-zinc-800 rounded-3xl flex items-center justify-center text-white text-4xl shadow-lg border border-zinc-700">
+                    📘
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold text-white">Contact Book</h1>
+                    <p class="text-gray-400">Stay organized • Stay connected</p>
+                </div>
+            </div>
+            
+            <button onclick="showAddModal()" 
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white px-7 py-3.5 rounded-3xl flex items-center gap-3 font-medium transition-all shadow-lg">
+                <i class="fas fa-plus"></i>
+                Add New Contact
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="bg-zinc-900/80 backdrop-blur-md rounded-3xl shadow-sm p-2 mb-10 flex items-center gap-3 border border-zinc-700">
+            <div class="flex-1 relative">
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    onkeyup="searchContacts()"
+                    placeholder="Search contacts by name..." 
+                    class="w-full bg-zinc-900 border border-zinc-700 rounded-3xl px-6 py-4 focus:outline-none focus:border-emerald-500 text-lg placeholder-gray-500">
+            </div>
+            <button onclick="searchContacts()" 
+                    class="bg-emerald-600 text-white px-8 py-4 rounded-3xl hover:bg-emerald-500 transition-all">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+
+        <!-- Contacts Grid -->
+        <div id="contactsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 text-center">
+            <div class="text-8xl mb-6 opacity-75">📪</div>
+            <h3 class="text-2xl font-semibold text-white mb-2">No contacts found</h3>
+            <p class="text-gray-400 mb-8">Add your first contact to begin</p>
+            <button onclick="showAddModal()" 
+                    class="bg-emerald-600 text-white px-8 py-4 rounded-3xl flex items-center gap-3 font-medium">
+                <i class="fas fa-plus"></i>
+                Add First Contact
+            </button>
+        </div>
+
+        <div class="text-center mt-10 text-gray-500 text-sm flex items-center justify-center gap-2">
+            <i class="fas fa-users"></i>
+            <span id="totalContacts">0 contacts</span>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="contactModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="modal bg-zinc-900 rounded-3xl w-full max-w-md mx-4 shadow-2xl border border-zinc-700">
+            <div class="p-8">
+                <h2 id="modalTitle" class="text-2xl font-semibold mb-6 text-white">Add New Contact</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1.5">Full Name</label>
+                        <input id="nameInput" type="text" 
+                               class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-emerald-500 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1.5">Phone Number</label>
+                        <input id="phoneInput" type="tel" 
+                               class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-emerald-500 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1.5">Email Address</label>
+                        <input id="emailInput" type="email" 
+                               class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-emerald-500 text-white">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-8">
+                    <button onclick="closeModal()" 
+                            class="flex-1 py-4 text-gray-400 font-medium border border-zinc-700 rounded-3xl hover:bg-zinc-800 transition">
+                        Cancel
+                    </button>
+                    <button onclick="saveContact()" 
+                            id="saveButton"
+                            class="flex-1 py-4 bg-emerald-600 text-white font-medium rounded-3xl hover:bg-emerald-500 transition">
+                        Save Contact
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let contacts = [];
+        let editingIndex = null;
+
+        function loadContacts() {
+            const saved = localStorage.getItem('contacts');
+            if (saved) contacts = JSON.parse(saved);
+            renderContacts();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+        }
+
+        function renderContacts(filteredContacts = null) {
+            const container = document.getElementById('contactsContainer');
+            const emptyState = document.getElementById('emptyState');
+            const displayContacts = filteredContacts || contacts;
+
+            container.innerHTML = '';
+
+            if (displayContacts.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('totalContacts').textContent = '0 contacts';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            displayContacts.forEach((contact, idx) => {
+                const actualIndex = contacts.indexOf(contact);
+                const card = document.createElement('div');
+                card.className = `contact-card bg-zinc-900 rounded-3xl p-6 border border-zinc-700`;
+                card.innerHTML = `
+                    <div class="flex justify-between mb-5">
+                        <div class="w-12 h-12 bg-emerald-900 text-emerald-400 rounded-2xl flex items-center justify-center text-3xl font-semibold">
+                            ${contact.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editContact(${actualIndex})" class="text-gray-400 hover:text-emerald-400 p-2">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteContact(${actualIndex})" class="text-gray-400 hover:text-red-400 p-2">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="font-semibold text-xl mb-2 text-white">${contact.name}</h3>
+                    <a href="tel:${contact.phone}" class="flex items-center gap-2 text-gray-400 hover:text-emerald-400 mb-1">
+                        <i class="fas fa-phone"></i> ${contact.phone}
+                    </a>
+                    <a href="mailto:${contact.email}" class="flex items-center gap-2 text-gray-400 hover:text-emerald-400">
+                        <i class="fas fa-envelope"></i> ${contact.email || 'No email'}
+                    </a>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('totalContacts').textContent = `${displayContacts.length} contact${displayContacts.length > 1 ? 's' : ''}`;
+        }
+
+        function showAddModal() {
+            editingIndex = null;
+            document.getElementById('modalTitle').textContent = 'Add New Contact';
+            document.getElementById('saveButton').textContent = 'Save Contact';
+            document.getElementById('nameInput').value = '';
+            document.getElementById('phoneInput').value = '';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('contactModal').classList.remove('hidden');
+        }
+
+        function editContact(index) {
+            editingIndex = index;
+            const contact = contacts[index];
+            document.getElementById('modalTitle').textContent = 'Edit Contact';
+            document.getElementById('saveButton').textContent = 'Update Contact';
+            document.getElementById('nameInput').value = contact.name;
+            document.getElementById('phoneInput').value = contact.phone;
+            document.getElementById('emailInput').value = contact.email || '';
+            document.getElementById('contactModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('contactModal').classList.add('hidden');
+        }
+
+        function saveContact() {
+            const name = document.getElementById('nameInput').value.trim();
+            const phone = document.getElementById('phoneInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+
+            if (!name || !phone) {
+                alert("Name and Phone Number are required!");
+                return;
+            }
+
+            if (editingIndex !== null) {
+                contacts[editingIndex] = { name, phone, email };
+            } else {
+                contacts.push({ name, phone, email });
+            }
+
+            saveToStorage();
+            renderContacts();
+            closeModal();
+        }
+
+        function deleteContact(index) {
+            if (confirm(`Delete "${contacts[index].name}"?`)) {
+                contacts.splice(index, 1);
+                saveToStorage();
+                renderContacts();
+            }
+        }
+
+        function searchContacts() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!query) return renderContacts();
+            
+            const filtered = contacts.filter(c => c.name.toLowerCase().includes(query));
+            renderContacts(filtered);
+        }
+
+        // Close modal on outside click
+        document.getElementById('contactModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        window.onload = () => {
+            loadContacts();
+            if (contacts.length === 0) {
+                contacts = [
+                    { name: "Priya Sharma", phone: "+91 98765 43210", email: "priya@example.com" },
+                    { name: "Rahul Verma", phone: "+91 87654 32109", email: "rahul@example.com" }
+                ];
+                saveToStorage();
+            }
+            renderContacts();
+        };
+    </script>
+</body>
+</html>
